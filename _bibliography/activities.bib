@@ -1,6 +1,21 @@
 % Edit this file by hand. Zotero export does not touch it.
-% Entry types: @talk, @poster, @dataset, @award
-% Talks and posters from the last four calendar years appear on the site.
+% Entry types: @talk, @poster, @dataset, @software, @award
+% Talks and posters from the last five calendar years appear on the site.
+% Optional for talks and posters: presenter = {Family, Given}. If it names
+% someone else, the entry stays here but is not shown. No presenter: shown.
+% @dataset/@software with paper = {key in references.bib}: shown as a [Data]/[Code]
+% link on that paper (moves to the published version of a preprint).
+% @dataset without paper, or with featured = {true}: listed under Key Datasets.
+% Several links per paper are fine; label = {...} sets the link text
+% (e.g. {Preprocessing code}, {Analysis code}). Same text twice is numbered.
+
+@talk{anders2026bru,
+  author = {Anders, Gerrit and Buder, J.},
+  title = {Wie gehen Menschen mit Gegenmeinungen um?},
+  eventdate = {2026-11-27},
+  eventtitle = {Tagung: Bridging the Gap. Inter- und intradisziplinäre Reflexionen zu Digitalität im BRU},
+  venue = {Tübingen}
+}
 
 @talk{anders2026aps,
   author = {Anders, Gerrit and Göbel, J. P. and Buder, J.},
@@ -11,6 +26,7 @@
 }
 
 @talk{candan2026scsmi,
+  presenter = {Candan Şimşek, A.},
   author = {Candan Şimşek, A. and Aydın, T. and Anders, Gerrit and Fischer, N. and Huff, M.},
   title = {Have you seen the movie yet? The role of pace in event completion and narrative engagement for movie trailers},
   eventdate = {2026-06-10/2026-06-13},
@@ -20,6 +36,7 @@
 }
 
 @talk{buder2026teap,
+  presenter = {Buder, J.},
   author = {Buder, J. and Anders, Gerrit},
   title = {Dislike and dialogue: Antagonistic reply patterns and rising polarization in online comment sections},
   symposium = {Communication Strategies in the Age of Polarization},
@@ -38,6 +55,7 @@
 }
 
 @talk{candan2025earli,
+  presenter = {Candan Şimşek, A.},
   author = {Candan Şimşek, A. and Anders, Gerrit and Göth, J. and Specht, L. and Huff, M.},
   title = {The role of AI-generated summaries and questions in learning from educational videos},
   symposium = {Learning with, not just learning from, videos – Interactivity as key element in video-based learning},
@@ -71,6 +89,7 @@
 }
 
 @talk{huff2023lern,
+  presenter = {Anders, Gerrit},
   author = {Huff, M. and Anders, Gerrit and Hoppe, A. and Ewerth, R. and Merkt, M.},
   title = {Pushing the Button: Wahrnehmungspsychologische Grundlagen von Lehr-Lernvideos},
   eventdate = {2023-05-04/2023-05-05},
@@ -102,6 +121,7 @@
 }
 
 @poster{potinteu2024roman,
+  presenter = {Potinteu, A.-E.},
   author = {Potinteu, A.-E. and Said, N. and Anders, Gerrit and Huff, M.},
   title = {Judging sharing with robots: A third-person perspective on prosociality},
   eventdate = {2024-08-26/2024-08-30},
@@ -110,6 +130,7 @@
 }
 
 @poster{hamaloglu2024teap,
+  presenter = {Hamaloğlu, S.},
   author = {Hamaloğlu, S. and Huff, M. and Fleming, S. and Anders, Gerrit and Papenmeier, F. and Said, N.},
   title = {Metacognition and the event completion paradigm: The role of metacognitive sensitivity during event perception},
   eventdate = {2024-03-17/2024-03-20},
@@ -125,14 +146,37 @@
   venue = {San Francisco, CA, USA}
 }
 
+@dataset{abele2026data,
+  paper = {abele2026},
+  label = {Data & code},
+  doi = {10.5281/zenodo.15640284}
+}
+
+@dataset{said2022data,
+  paper = {said2022},
+  label = {Data & code},
+  url = {https://figshare.com/articles/dataset/Contested_Science_Individual-level_insight_into_interpretation_of_evidence_explains_group-level_polarization/13139351}
+}
+
 @dataset{lermannhenestrosa2026data,
+  paper = {lermannhenestrosa2026},
+  featured = {true},
   author = {Lermann Henestrosa, A. and Anders, Gerrit and Ehrhardt, N. and Faller, A. C. and Hampel, N. and Ivan, I. V. and Klein, S. H. and Luther, T. and Prentice, M. and Sarigül, B. and Utz, S. and Wickelmaier, N.},
   title = {Longitudinal Dataset of Psychological Variables Influencing AI Perception and Usage},
   date = {2026},
   doi = {10.5281/zenodo.23589203}
 }
 
+
+@software{lermannhenestrosa2026code,
+  paper = {lermannhenestrosa2026},
+  label = {Preprocessing code},
+  url = {https://gitea.iwm-tuebingen.de/HMC/preprocessing}
+}
+
 @dataset{candan2025data,
+  label = {Data & code},
+  paper = {simsek2025},
   author = {Candan Şimşek, A. and Anders, Gerrit and Göth, J. and Specht, L. and Huff, M.},
   title = {Dataset for: Is ChatGPT a good study companion? The role of AI-generated summaries and questions in learning from educational videos},
   date = {2025},
@@ -140,20 +184,56 @@
 }
 
 @dataset{anders2024data,
+  paper = {bodonhelyi2026a},
+  featured = {true},
   author = {Anders, Gerrit and Borschert, E. and Buder, J. and Huff, M. and Rausch, L.},
   title = {German-eye: Dataset of a Eyetracking Study on Mind Wandering and Learning in Educational videos},
   date = {2024},
   doi = {10.5281/zenodo.14097753}
 }
 
-@dataset{anders2024data,
+@software{bodonhelyi2026code,
+  paper = {bodonhelyi2026a},
+  url = {https://gitlab.lrz.de/hctl/mw-benchmarking}
+}
+
+@dataset{anders2024commentsdata,
+  paper = {buder2024},
+  featured = {true},
   author = {Anders, Gerrit and Buder, J.},
   title = {Bad is more attractive than good in news page comment sections},
   date = {2024},
   doi = {10.17605/OSF.IO/T6EPH}
 }
 
+
+@software{buder2024scraper,
+  paper = {buder2024},
+  label = {Scraper code},
+  url = {https://gitea.iwm-tuebingen.de/ganders/spon_scraper}
+}
+
+@software{buder2024api,
+  paper = {buder2024},
+  label = {Scraper API},
+  url = {https://gitea.iwm-tuebingen.de/ganders/spon_api}
+}
+
+@software{buder2024preprocessing,
+  paper = {buder2024},
+  label = {Preprocessing code},
+  url = {https://gitea.iwm-tuebingen.de/ganders/uncongeniality_preprocessing}
+}
+
+@software{buder2024analysis,
+  paper = {buder2024},
+  label = {Analysis code},
+  url = {https://gitea.iwm-tuebingen.de/ganders/uncongeniality_analysis}
+}
+
 @dataset{potinteu2024data,
+  label = {Data & code},
+  paper = {potinteu2025},
   author = {Potinteu, A.-E. and Said, N. and Anders, Gerrit and Huff, M.},
   title = {Sharing electricity over money: Third-person perspectives on human-robot dictator game outcomes},
   date = {2024},
@@ -161,6 +241,8 @@
 }
 
 @dataset{fischer2023data,
+  label = {Data & code},
+  paper = {fischer2023},
   author = {Fischer, H. and Huff, M. and Anders, Gerrit and Said, N.},
   title = {Insight into the accuracy of COVID-19 beliefs predicts behavior during the pandemic},
   date = {2023},

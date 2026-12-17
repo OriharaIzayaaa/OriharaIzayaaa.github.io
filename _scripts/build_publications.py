@@ -7,7 +7,13 @@ there is no short title, the same title).
 
 activities.bib (edited by hand) gives talks.md, posters.md, data.md and
 awards.md. Talks and posters are limited to the last CONFERENCE_YEARS calendar
-years, counted from the build date. Only the Python standard library is needed.
+years, counted from the build date, and to those presented by HIGHLIGHT_AUTHOR:
+an entry with a presenter field naming someone else is left out.
+A @dataset or @software entry with a paper field (a key in references.bib) is
+shown as a [Data] or [Code] link on that paper instead; a dataset that also has
+featured = {true} stays in the data list as well.
+An optional label field sets the link text, e.g. label = {Analysis code}.
+Only the Python standard library is needed.
 """
 import re
 import sys
@@ -21,7 +27,8 @@ OUTPUT_DIR = ROOT / "_includes"
 HIGHLIGHT_AUTHOR = ("Anders", "Gerrit")  # (family name, given name) shown in bold
 PUBLISHED_TYPES = {"article", "inproceedings", "incollection", "inbook", "book"}
 PREPRINT_TYPES = {"online", "unpublished", "misc", "report"}
-CONFERENCE_YEARS = 4
+CONFERENCE_YEARS = 5
+LINK_LABELS = {"dataset": "Data", "software": "Code"}  # activity types shown as links on a paper
 MONTHS = ("January February March April May June July August September "
           "October November December").split()
 
@@ -122,12 +129,14 @@ def venue(entry):
     return text
 
 
-def format_entry(entry):
+def format_entry(entry, extras=()):
+    """extras: (label, url) pairs shown after the entry, e.g. ("Data", "https://...")."""
     year = entry.get("date", "n.d.")[:4]
     title = clean(entry.get("title", "Untitled"))
     target = link(entry)
     title_text = f"[{title}]({target})" if target else title
-    return f"- {format_authors(entry.get('author', ''))} ({year}). {title_text}. {venue(entry)}.\n"
+    tail = "".join(f" \\[[{label}]({url})\\]" for label, url in extras)
+    return f"- {format_authors(entry.get('author', ''))} ({year}). {title_text}. {venue(entry)}.{tail}\n"
 
 
 def event_date(value):
@@ -149,24 +158,91 @@ def format_activity(entry):
     target = link(entry)
     title_text = f"[{title}]({target})" if target else title
     when = event_date(entry["eventdate"]) if entry.get("eventdate") else entry.get("date", "n.d.")[:4]
-    parts = [title_text] + [clean(entry[f]) for f in ("symposium", "eventtitle", "venue") if entry.get(f)]
+    parts = [title_text]
+    if entry.get("symposium"):
+        parts.append(f"In *{clean(entry['symposium'])}* \\[Symposium\\]")
+    parts += [clean(entry[f]) for f in ("eventtitle", "venue") if entry.get(f)]
     details = " ".join(part if part[-1] in ".?!" else part + "." for part in parts)
     return f"- {format_authors(entry.get('author', ''))} ({when}). {details}\n"
 
 
-def build_activities(this_year):
-    entries = parse_bib(ACTIVITIES_FILE.read_text(encoding="utf-8"))
+def presented_by_me(entry):
+    """True if the presenter field names HIGHLIGHT_AUTHOR, or there is no presenter field."""
+    if "presenter" not in entry:
+        return True
+    family, _, given = entry["presenter"].partition(",")
+    me_family, me_given = HIGHLIGHT_AUTHOR
+    return (family.strip().casefold() == me_family.casefold()
+            and given.strip()[:1].casefold() == me_given[:1].casefold())
+
+
+def name_of(entry):
+    """Name used to match a preprint with its published version."""
+    return plain_key(entry.get("shorttitle") or entry.get("title", ""))
+
+
+def is_true(entry, field):
+    return entry.get(field, "").strip().casefold() in {"true", "yes", "1"}
+
+
+def paper_links(activities, published, preprints):
+    """Map a publication/preprint key to the [Data]/[Code] links attached to it.
+
+    A link given for a preprint that is hidden by its published version moves
+    to the published version.
+    """
+    by_key = {e["key"]: e for e in published + preprints}
+    published_by_name = {name_of(e): e for e in published}
+    links = {}
+    for entry in activities:
+        if entry["type"] not in LINK_LABELS or "paper" not in entry:
+            continue
+        target = by_key.get(entry["paper"])
+        if target is None:
+            print(f"Warning: {entry['key']} names paper {entry['paper']}, which is not in references.bib")
+            continue
+        if not link(entry):
+            print(f"Warning: {entry['key']} has no doi or url")
+            continue
+        target = published_by_name.get(name_of(target), target)
+        label = clean(entry.get("label", "")) or LINK_LABELS[entry["type"]]
+        links.setdefault(target["key"], []).append((entry["type"], label, link(entry)))
+    order = list(LINK_LABELS)
+    result = {}
+    for key, items in links.items():
+        items.sort(key=lambda x: order.index(x[0]))
+        original = [label for _, label, _ in items]
+        labels, count = [], {}
+        for label in original:
+            if original.count(label) > 1:  # same text twice on one paper: number them
+                count[label] = count.get(label, 0) + 1
+                label = f"{label} {count[label]}"
+            labels.append(label)
+        result[key] = [(label, url) for label, (_, _, url) in zip(labels, items)]
+    return result
+
+
+def build_activities(entries, this_year):
     first_year = this_year - CONFERENCE_YEARS + 1
     sections = {"talk": "talks.md", "poster": "posters.md", "dataset": "data.md", "award": "awards.md"}
     start = lambda e: e.get("eventdate") or e.get("date", "")
-    unknown = [e["key"] for e in entries if e["type"] not in sections]
+    unknown = [e["key"] for e in entries if e["type"] not in sections and e["type"] not in LINK_LABELS]
     for kind, name in sections.items():
         items = [e for e in entries if e["type"] == kind]
         if kind in {"talk", "poster"}:
             items = [e for e in items if int(start(e)[:4]) >= first_year]
+            not_mine = [e["key"] for e in items if not presented_by_me(e)]
+            items = [e for e in items if presented_by_me(e)]
+            if not_mine:
+                print(f"{name} hidden (presented by someone else): " + ", ".join(not_mine))
+        if kind == "dataset":
+            items = [e for e in items if "paper" not in e or is_true(e, "featured")]
         lines = [format_activity(e) for e in sorted(items, key=start, reverse=True)]
         (OUTPUT_DIR / name).write_text("".join(lines), encoding="utf-8")
         print(f"{name}: {len(items)}")
+    lone_code = [e["key"] for e in entries if e["type"] == "software" and "paper" not in e]
+    if lone_code:
+        print("Skipped (software without paper): " + ", ".join(lone_code))
     if unknown:
         print("Skipped (unknown entry type): " + ", ".join(unknown))
 
@@ -175,19 +251,20 @@ def main():
     entries = parse_bib(BIB_FILE.read_text(encoding="utf-8"))
     if not entries:
         sys.exit(f"No entries found in {BIB_FILE}")
+    activities = parse_bib(ACTIVITIES_FILE.read_text(encoding="utf-8"))
     published = [e for e in entries if e["type"] in PUBLISHED_TYPES]
     preprints = [e for e in entries if e["type"] in PREPRINT_TYPES]
     other = [e["key"] for e in entries if e["type"] not in PUBLISHED_TYPES | PREPRINT_TYPES]
 
-    name_of = lambda e: plain_key(e.get("shorttitle") or e.get("title", ""))
     published_names = {name_of(e) for e in published}
     hidden = [e for e in preprints if name_of(e) in published_names]
     visible = [e for e in preprints if name_of(e) not in published_names]
+    links = paper_links(activities, published, preprints)
 
     newest_first = lambda e: e.get("date", "")
     OUTPUT_DIR.mkdir(exist_ok=True)
     for name, items in (("publications.md", published), ("preprints.md", visible)):
-        lines = [format_entry(e) for e in sorted(items, key=newest_first, reverse=True)]
+        lines = [format_entry(e, links.get(e["key"], ())) for e in sorted(items, key=newest_first, reverse=True)]
         (OUTPUT_DIR / name).write_text("".join(lines), encoding="utf-8")
 
     print(f"Publications: {len(published)}")
@@ -195,7 +272,7 @@ def main():
     print("Preprints hidden: " + (", ".join(e["key"] for e in hidden) or "none"))
     if other:
         print("Skipped (unknown entry type): " + ", ".join(other))
-    build_activities(date.today().year)
+    build_activities(activities, date.today().year)
 
 
 if __name__ == "__main__":
