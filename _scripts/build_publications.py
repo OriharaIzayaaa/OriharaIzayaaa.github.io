@@ -135,7 +135,8 @@ def format_entry(entry, extras=()):
     title = clean(entry.get("title", "Untitled"))
     target = link(entry)
     title_text = f"[{title}]({target})" if target else title
-    tail = "".join(f" \\[[{label}]({url})\\]" for label, url in extras)
+    # links go on their own line below the entry
+    tail = ("<br>" + " · ".join(f"[{label}]({url})" for label, url in extras)) if extras else ""
     return f"- {format_authors(entry.get('author', ''))} ({year}). {title_text}. {venue(entry)}.{tail}\n"
 
 

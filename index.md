@@ -1,4 +1,4 @@
-<img src="placeholder.jpg" width="283" height="312">
+<img src="placeholder.jpg" width="283" height="312" alt="Gerrit Anders">
 
 ## Contact
 
